@@ -1,0 +1,23 @@
+<flow version="1.0" name="golden_simple_copy">
+  <variables>
+    <var name="input" value="examples/data/input.txt"/>
+    <var name="output" value="examples/data/golden_output.txt"/>
+  </variables>
+  <steps>
+    <step id="r" name="read">
+      <action>files.read</action>
+      <params><path>${input}</path></params>
+      <assign var="text" from="result.text"/>
+    </step>
+    <step id="w" name="write">
+      <action>files.write</action>
+      <params>
+        <path>${output}</path>
+        <text>${text}</text>
+        <create_parents>true</create_parents>
+      </params>
+    </step>
+  </steps>
+</flow>
+
+

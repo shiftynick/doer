@@ -1,0 +1,32 @@
+<flow version="1.0" name="llm_summarize">
+  <variables>
+    <var name="input" value="examples/data/input.txt"/>
+    <var name="output" value="examples/data/summary.txt"/>
+    <var name="model" value="openai/gpt-4o-mini"/>
+  </variables>
+  <steps>
+    <step id="read" name="read_input">
+      <action>files.read</action>
+      <params><path>${input}</path></params>
+      <assign var="content" from="result.text"/>
+    </step>
+    <step id="summ" name="summarize">
+      <action>llm.generate</action>
+      <params>
+        <model>${model}</model>
+        <system>You are a helpful assistant. Summarize the text concisely.</system>
+        <prompt>${content}</prompt>
+        <max_tokens>100</max_tokens>
+      </params>
+      <assign var="summary" from="result.text"/>
+    </step>
+    <step id="write" name="write_summary">
+      <action>files.write</action>
+      <params>
+        <path>${output}</path>
+        <text>${summary}</text>
+        <create_parents>true</create_parents>
+      </params>
+    </step>
+  </steps>
+</flow>

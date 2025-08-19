@@ -1,0 +1,19 @@
+<flow version="1.0" name="error_capture_demo">
+  <steps>
+    <step id="bad" name="bad_read" on_error="continue" capture_error_to="err">
+      <action>files.read</action>
+      <params><path>examples/data/does_not_exist.txt</path></params>
+      <assign var="t" from="result.text"/>
+    </step>
+    <step id="ok" name="write_out">
+      <action>files.write</action>
+      <params>
+        <path>examples/data/error_capture_out.txt</path>
+        <text>OK</text>
+        <create_parents>true</create_parents>
+      </params>
+    </step>
+  </steps>
+</flow>
+
+

@@ -1,0 +1,15 @@
+<flow version="1.0" name="parallel_reads">
+  <variables>
+    <var name="paths" value='["examples/data/input.txt","examples/data/input.txt"]'/>
+  </variables>
+  <steps>
+    <parallel max_concurrency="2">
+      <foreach items='${paths}' as="p" mode="parallel" max_concurrency="2">
+        <step id="r" name="read">
+          <action>files.read</action>
+          <params><path>${p}</path></params>
+        </step>
+      </foreach>
+    </parallel>
+  </steps>
+</flow>

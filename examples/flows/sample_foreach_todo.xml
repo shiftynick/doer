@@ -1,0 +1,21 @@
+<flow version="1.0" name="seed_todo">
+  <variables>
+    <var name="list_name" value="Inbox"/>
+  </variables>
+  <steps>
+    <step id="new" name="create_list">
+      <action>todo.create_list</action>
+      <params><name>${list_name}</name></params>
+      <assign var="list_id" from="result.list_id"/>
+    </step>
+    <foreach items='["Read backlog","Refactor utils","Write tests"]' as="title" mode="serial">
+      <step id="add" name="add_item">
+        <action>todo.add_item</action>
+        <params>
+          <list_id>${list_id}</list_id>
+          <title>${title}</title>
+        </params>
+      </step>
+    </foreach>
+  </steps>
+</flow>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
+  <!-- Simple types -->
+  <xs:simpleType name="OnError">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="fail"/>
+      <xs:enumeration value="continue"/>
+      <xs:enumeration value="skip"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Mode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="serial"/>
+      <xs:enumeration value="parallel"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Root -->
+  <xs:element name="flow">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="meta" minOccurs="0"/>
+        <xs:element name="inputs" minOccurs="0"/>
+        <xs:element name="variables" minOccurs="0" type="Variables"/>
+        <xs:element name="steps" type="Steps"/>
+        <xs:element name="outputs" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+      <xs:attribute name="name" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Variables -->
+  <xs:complexType name="Variables">
+    <xs:sequence>
+      <xs:element name="var" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+          <xs:attribute name="type" type="xs:string" use="optional"/>
+          <xs:attribute name="value" type="xs:string" use="optional"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Steps (choice of control or step) -->
+  <xs:complexType name="Steps">
+    <xs:sequence>
+      <xs:choice minOccurs="1" maxOccurs="unbounded">
+        <xs:element name="step" type="Step"/>
+        <xs:element name="sequence" type="Sequence"/>
+        <xs:element name="parallel" type="Parallel"/>
+        <xs:element name="foreach" type="Foreach"/>
+        <xs:element name="if" type="If"/>
+        <xs:element name="switch" type="Switch"/>
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Step -->
+  <xs:complexType name="Step">
+    <xs:sequence>
+      <xs:element name="action" type="xs:string"/>
+      <xs:element name="params" minOccurs="0" type="Params"/>
+      <xs:element name="assign" minOccurs="0" maxOccurs="unbounded" type="Assign"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="retry" type="xs:nonNegativeInteger" use="optional"/>
+    <xs:attribute name="timeout_ms" type="xs:nonNegativeInteger" use="optional"/>
+    <xs:attribute name="on_error" type="OnError" use="optional"/>
+    <xs:attribute name="capture_error_to" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="Params">
+    <xs:sequence>
+      <xs:any minOccurs="0" maxOccurs="unbounded" processContents="lax"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Assign">
+    <xs:attribute name="var" type="xs:string" use="required"/>
+    <xs:attribute name="from" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <!-- Sequence -->
+  <xs:complexType name="Sequence">
+    <xs:sequence>
+      <xs:choice minOccurs="1" maxOccurs="unbounded">
+        <xs:element name="step" type="Step"/>
+        <xs:element name="sequence" type="Sequence"/>
+        <xs:element name="parallel" type="Parallel"/>
+        <xs:element name="foreach" type="Foreach"/>
+        <xs:element name="if" type="If"/>
+        <xs:element name="switch" type="Switch"/>
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Parallel -->
+  <xs:complexType name="Parallel">
+    <xs:sequence>
+      <xs:choice minOccurs="1" maxOccurs="unbounded">
+        <xs:element name="step" type="Step"/>
+        <xs:element name="sequence" type="Sequence"/>
+        <xs:element name="parallel" type="Parallel"/>
+        <xs:element name="foreach" type="Foreach"/>
+        <xs:element name="if" type="If"/>
+        <xs:element name="switch" type="Switch"/>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="max_concurrency" type="xs:nonNegativeInteger" use="optional"/>
+  </xs:complexType>
+
+  <!-- Foreach -->
+  <xs:complexType name="Foreach">
+    <xs:sequence>
+      <xs:choice minOccurs="1" maxOccurs="unbounded">
+        <xs:element name="step" type="Step"/>
+        <xs:element name="sequence" type="Sequence"/>
+        <xs:element name="parallel" type="Parallel"/>
+        <xs:element name="foreach" type="Foreach"/>
+        <xs:element name="if" type="If"/>
+        <xs:element name="switch" type="Switch"/>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="items" type="xs:string" use="required"/>
+    <xs:attribute name="as" type="xs:string" use="required"/>
+    <xs:attribute name="mode" type="Mode" use="optional"/>
+    <xs:attribute name="max_concurrency" type="xs:nonNegativeInteger" use="optional"/>
+  </xs:complexType>
+
+  <!-- If -->
+  <xs:complexType name="If">
+    <xs:sequence>
+      <xs:element name="then" minOccurs="0" type="Steps"/>
+      <xs:element name="else" minOccurs="0" type="Steps"/>
+    </xs:sequence>
+    <xs:attribute name="test" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <!-- Switch -->
+  <xs:complexType name="Switch">
+    <xs:sequence>
+      <xs:element name="case" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="step" type="Step"/>
+              <xs:element name="sequence" type="Sequence"/>
+              <xs:element name="parallel" type="Parallel"/>
+              <xs:element name="foreach" type="Foreach"/>
+              <xs:element name="if" type="If"/>
+              <xs:element name="switch" type="Switch"/>
+            </xs:choice>
+          </xs:sequence>
+          <xs:attribute name="value" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="default" minOccurs="0" type="Steps"/>
+    </xs:sequence>
+    <xs:attribute name="expr" type="xs:string" use="required"/>
+  </xs:complexType>
+
+</xs:schema>

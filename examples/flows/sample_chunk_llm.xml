@@ -1,0 +1,53 @@
+<flow version="1.0" name="chunk_and_summarize">
+  <variables>
+    <var name="input" value="examples/data/input.txt"/>
+    <var name="output" value="examples/data/chunk_summary.txt"/>
+    <var name="model" value="openai/gpt-4o-mini"/>
+  </variables>
+  <steps>
+    <step id="chunks" name="chunk_files">
+      <action>loop.chunk_files</action>
+      <params>
+        <paths>
+          <item>${input}</item>
+        </paths>
+        <chunk_size>20</chunk_size>
+        <overlap>2</overlap>
+      </params>
+      <assign var="chunks" from="result.chunks"/>
+    </step>
+
+    <foreach items='${chunks}' as="chunk" mode="serial">
+      <sequence>
+        <step id="pick" name="pick_text">
+          <action>text.split</action>
+          <params>
+            <text>${chunk.text}</text>
+            <by>\n</by>
+            <max_chunks>1</max_chunks>
+          </params>
+          <assign var="chunk_text" from="result.chunks"/>
+        </step>
+        <step id="summ" name="summarize_chunk">
+          <action>llm.generate</action>
+          <params>
+            <model>${model}</model>
+            <system>You are a helpful assistant. Summarize briefly.</system>
+            <prompt>${chunk.text}</prompt>
+            <max_tokens>50</max_tokens>
+          </params>
+          <assign var="s" from="result.text"/>
+        </step>
+        <step id="append" name="append_output">
+          <action>files.write</action>
+          <params>
+            <path>${output}</path>
+            <text>${s}</text>
+            <mode>append</mode>
+            <create_parents>true</create_parents>
+          </params>
+        </step>
+      </sequence>
+    </foreach>
+  </steps>
+</flow>
