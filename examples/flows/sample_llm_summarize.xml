@@ -16,7 +16,7 @@
         <model>${model}</model>
         <system>You are a helpful assistant. Summarize the text concisely.</system>
         <prompt>${content}</prompt>
-        <max_tokens>100</max_tokens>
+        <max_tokens>5000</max_tokens>
       </params>
       <assign var="summary" from="result.text"/>
     </step>

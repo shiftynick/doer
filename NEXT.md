@@ -1,8 +1,9 @@
 # TODO NEXT WHEN RETURNING
 
-- I added real test to the input.txt test, but the llm summarize example outputs an empty summary.txt
+- Additional debug output
 - need to start really testing the planner
 - build an api/ui for the planner/runner
+- add real cost tracking
 
 # OTHER FROM OLD PROGRESS TRACKER
 

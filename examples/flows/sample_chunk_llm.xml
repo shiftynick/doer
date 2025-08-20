@@ -34,7 +34,7 @@
             <model>${model}</model>
             <system>You are a helpful assistant. Summarize briefly.</system>
             <prompt>${chunk.text}</prompt>
-            <max_tokens>50</max_tokens>
+            <max_tokens>200</max_tokens>
           </params>
           <assign var="s" from="result.text"/>
         </step>

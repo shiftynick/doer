@@ -45,7 +45,7 @@ def action_llm_generate(params: dict[str, Any], ctx: RunContext) -> dict[str, An
     system = params.get("system") or load_prompt("defaults/llm_system.txt")
     prompt = params.get("prompt") or ""
     temperature = float(params.get("temperature", 0.2))
-    max_tokens = int(params.get("max_tokens", 800))
+    max_tokens = int(params.get("max_tokens", 5000))
 
     if ctx.dry_run:
         estimated_prompt_tokens = _estimate_tokens(str(system)) + _estimate_tokens(str(prompt))

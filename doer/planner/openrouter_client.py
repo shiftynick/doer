@@ -26,7 +26,7 @@ def _post(url: str, headers: dict[str, str], payload: dict[str, Any]) -> dict[st
     return json.loads(data.decode("utf-8"))
 
 
-def create_completion(messages: list[dict[str, str]], model: str, temperature: float = 0.1, max_tokens: int = 1200) -> str:
+def create_completion(messages: list[dict[str, str]], model: str, temperature: float = 0.1, max_tokens: int = 5000) -> str:
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         raise OSError("OPENROUTER_API_KEY is required")

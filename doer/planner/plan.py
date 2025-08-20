@@ -30,7 +30,7 @@ def plan_flow(
     attempts: int = 2,
     completion_fn: Callable[[list[dict[str, str]], str, float, int], str] | None = None,
     temperature: float = 0.1,
-    max_tokens: int = 1200,
+    max_tokens: int = 5000,
 ) -> str:
     action_specs = _format_action_specs()
     user_prompt = load_prompt("planner/instructions.txt", task=task, action_specs=action_specs)
