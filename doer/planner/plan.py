@@ -6,6 +6,7 @@ from pathlib import Path
 from ..actions.specs import ACTIONS
 from ..engine.parser import parse_flow
 from ..engine.validator import validate_flow
+from ..prompts import load_prompt
 from .openrouter_client import create_completion
 from .prompt import PLANNER_INSTRUCTIONS, SYSTEM_PROMPT
 
@@ -32,7 +33,7 @@ def plan_flow(
     max_tokens: int = 1200,
 ) -> str:
     action_specs = _format_action_specs()
-    user_prompt = PLANNER_INSTRUCTIONS.replace("{task}", task).replace("{action_specs}", action_specs)
+    user_prompt = load_prompt("planner/instructions.txt", task=task, action_specs=action_specs)
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -58,10 +59,12 @@ def plan_flow(
                     xml = xml.replace("<flow ", "<flow version=\"1.0\" ", 1)
                 return xml
             messages.append({"role": "assistant", "content": xml})
-            messages.append({"role": "user", "content": f"The XML had validation issues: {issues}. Please fix and return XML only."})
+            validation_error_prompt = load_prompt("planner/validation_error.txt", issues=issues)
+            messages.append({"role": "user", "content": validation_error_prompt})
         except Exception as exc:
             messages.append({"role": "assistant", "content": xml})
-            messages.append({"role": "user", "content": f"Parsing error: {exc}. Return valid DoerFlow XML only."})
+            parsing_error_prompt = load_prompt("planner/parsing_error.txt", exc=exc)
+            messages.append({"role": "user", "content": parsing_error_prompt})
     return xml
 
 

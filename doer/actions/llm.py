@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from ..engine.context import RunContext
+from ..prompts import load_prompt
 
 OPENROUTER_BASE = os.environ.get("OPENROUTER_BASE", "https://openrouter.ai/api/v1")
 OPENROUTER_REFERER = os.environ.get("OPENROUTER_REFERER", "https://doer.local")
@@ -41,7 +42,7 @@ def _estimate_tokens(text: str) -> int:
 def action_llm_generate(params: dict[str, Any], ctx: RunContext) -> dict[str, Any]:
     api_key = os.environ.get("OPENROUTER_API_KEY")
     model = params.get("model") or "openai/gpt-4o-mini"
-    system = params.get("system") or "You are a helpful assistant."
+    system = params.get("system") or load_prompt("defaults/llm_system.txt")
     prompt = params.get("prompt") or ""
     temperature = float(params.get("temperature", 0.2))
     max_tokens = int(params.get("max_tokens", 800))
