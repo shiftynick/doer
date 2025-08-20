@@ -44,7 +44,7 @@ python -m doer.cli run <flow.xml> --dry-run
 python -m doer.cli run <flow.xml>
 
 # Plan a flow from task description (requires OPENROUTER_API_KEY)
-python -m doer.cli plan "Your task description" --model anthropic/claude-3.5-sonnet:beta --out planned.xml
+python -m doer.cli plan "Your task description" --model openai/gpt-5-mini --out planned.xml
 
 # View run events
 python -m doer.cli events --artifacts-dir .doer/runs

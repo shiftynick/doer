@@ -385,7 +385,7 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("task", help="Task description to plan")
     pp.add_argument("--config", help="Path to config file (YAML/JSON)")
     pp.add_argument("--no-config", action="store_true", help="Do not load config files automatically")
-    pp.add_argument("--model", default="anthropic/claude-3.5-sonnet:beta", help="Model to use")
+    pp.add_argument("--model", default="openai/gpt-5-mini", help="Model to use")
     pp.add_argument("--name", default="planned_flow", help="Name to set on the flow if missing")
     pp.add_argument("--attempts", type=int, default=2, help="Auto-repair attempts on invalid XML")
     pp.add_argument("--temperature", type=float, default=0.1, help="Planner completion temperature")

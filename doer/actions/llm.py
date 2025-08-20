@@ -41,7 +41,7 @@ def _estimate_tokens(text: str) -> int:
 
 def action_llm_generate(params: dict[str, Any], ctx: RunContext) -> dict[str, Any]:
     api_key = os.environ.get("OPENROUTER_API_KEY")
-    model = params.get("model") or "openai/gpt-4o-mini"
+    model = params.get("model") or "openai/gpt-5-mini"
     system = params.get("system") or load_prompt("defaults/llm_system.txt")
     prompt = params.get("prompt") or ""
     temperature = float(params.get("temperature", 0.2))

@@ -8,7 +8,7 @@ from ..engine.parser import parse_flow
 from ..engine.validator import validate_flow
 from ..prompts import load_prompt
 from .openrouter_client import create_completion
-from .prompt import PLANNER_INSTRUCTIONS, SYSTEM_PROMPT
+from .prompt import SYSTEM_PROMPT
 
 
 def _format_action_specs() -> str:
@@ -25,7 +25,7 @@ def _format_action_specs() -> str:
 
 def plan_flow(
     task: str,
-    model: str = "anthropic/claude-3.5-sonnet:beta",
+    model: str = "openai/gpt-5-mini",
     name: str = "planned_flow",
     attempts: int = 2,
     completion_fn: Callable[[list[dict[str, str]], str, float, int], str] | None = None,
@@ -53,10 +53,10 @@ def plan_flow(
             issues = validate_flow(flow, tmp)
             if not issues:
                 if not flow.get("name"):
-                    xml = xml.replace("<flow ", f"<flow name=\"{name}\" ", 1)
+                    xml = xml.replace("<flow ", f'<flow name="{name}" ', 1)
                 head = xml.partition("<flow ")[2].split(">", 1)[0]
                 if "version=" not in head:
-                    xml = xml.replace("<flow ", "<flow version=\"1.0\" ", 1)
+                    xml = xml.replace("<flow ", '<flow version="1.0" ', 1)
                 return xml
             messages.append({"role": "assistant", "content": xml})
             validation_error_prompt = load_prompt("planner/validation_error.txt", issues=issues)
@@ -75,4 +75,4 @@ def _extract_xml(s: str) -> str:
     end = s.rfind("</flow>")
     if end == -1:
         return s[start:]
-    return s[start:end+7]
+    return s[start : end + 7]

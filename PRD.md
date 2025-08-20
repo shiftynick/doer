@@ -128,7 +128,7 @@ headers = {
 }
 
 payload = {
-    "model": "anthropic/claude-3.5-sonnet:beta",
+    "model": "openai/gpt-5-mini",
     "messages": [
         {"role": "system", "content": "You output valid DoerFlow XML only."},
         {"role": "user", "content": "Task: Summarize all .md files in /docs."}
@@ -153,7 +153,7 @@ client = OpenAI(
 )
 
 resp = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
+    model="openai/gpt-5-mini",
     messages=[
         {"role": "system", "content": "You output valid DoerFlow XML only."},
         {"role": "user", "content": "Task: Create a todo list with 3 items."}
@@ -209,7 +209,7 @@ Example: summarize `.md` files into `.summary.md`
 <flow version="1.0" name="md_summarizer">
   <variables>
     <var name="root" type="path" value="/workspace/docs"/>
-    <var name="model" type="string" value="anthropic/claude-3.5-sonnet:beta"/>
+    <var name="model" type="string" value="openai/gpt-5-mini"/>
   </variables>
   <steps>
     <step id="glob" name="find_markdown">
@@ -385,7 +385,7 @@ Environment variables
 
 App config (YAML)
 ```yaml
-model: anthropic/claude-3.5-sonnet:beta
+model: openai/gpt-5-mini
 planner:
   system_preamble: "You output valid DoerFlow XML only."
   max_repair_attempts: 2
@@ -484,7 +484,7 @@ Use only the provided actions. Respect the XSD. No explanations.
 User (example)
 ```
 Task: Summarize all .md files under /workspace/docs into .summary.md files next to them.
-Constraints: Use model anthropic/claude-3.5-sonnet:beta. Exclude *.summary.md.
+Constraints: Use model openai/gpt-5-mini. Exclude *.summary.md.
 ```
 
 ---

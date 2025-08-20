@@ -21,7 +21,7 @@ LLM‑orchestrated task automation via XML‑defined flows. The planner (LLM via
 
 Generate a flow from a task (requires `OPENROUTER_API_KEY`):
 ```bash
-python -m doer.cli plan "Summarize all .md files under ./docs into .summary.md" --model anthropic/claude-3.5-sonnet:beta --temperature 0.1 --max-tokens 1200 --out planned.xml
+python -m doer.cli plan "Summarize all .md files under ./docs into .summary.md" --model openai/gpt-5-mini --temperature 0.1 --max-tokens 1200 --out planned.xml
 python -m doer.cli validate planned.xml
 python -m doer.cli run planned.xml
 ```
@@ -37,7 +37,7 @@ python -m doer.cli validate planned.xml --strict-xsd
 
 - The CLI can load config from `doer.yaml`/`doer.yml`/`doer.json` or a path via `--config`. Example YAML:
 ```yaml
-model: anthropic/claude-3.5-sonnet:beta
+model: openai/gpt-5-mini
 planner:
   max_repair_attempts: 2
 engine:
@@ -160,7 +160,7 @@ Resume: use `--resume` to reuse the latest run directory and continue from `chec
 ### Plan (OpenRouter; requires `OPENROUTER_API_KEY`)
 ```bash
 python -m doer.cli plan "Summarize all .md files under ./docs into .summary.md" \
-  --model anthropic/claude-3.5-sonnet:beta --temperature 0.1 --max-tokens 1200 \
+  --model openai/gpt-5-mini --temperature 0.1 --max-tokens 1200 \
   --out planned.xml [--config doer.yaml] [--no-config]
 ```
 

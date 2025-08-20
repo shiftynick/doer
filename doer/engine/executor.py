@@ -107,6 +107,7 @@ def _summarize_dry_run(events: list[dict[str, Any]]) -> str:
         "openai/gpt-4o-mini": 0.15,  # $/1k tokens (approx total)
         "anthropic/claude-3.5-sonnet:beta": 0.60,
     }
+    
     def rate_for(model: str) -> float:
         return model_rates.get(model, 0.20)
     est_cost = 0.0
@@ -343,5 +344,5 @@ def _safe_preview(params: dict[str, Any]) -> dict[str, Any]:
         if any(s in k.lower() for s in ("secret", "key", "token")):
             preview[k] = "***"
         else:
-            preview[k] = v if isinstance(v, (int, float, bool)) else str(v)[:200]
+            preview[k] = v if isinstance(v, int | float | bool) else str(v)[:200]
     return preview

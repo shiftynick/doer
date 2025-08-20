@@ -4,16 +4,56 @@ Task:
 Actions available:
 {action_specs}
 
-Schema summary:
-- Root: <flow version="1.0" name="..."> with <variables> and <steps>
-- Controls:
-  - <sequence>
-  - <parallel max_concurrency="N">
-  - <foreach items="..." as="var" mode="serial|parallel" max_concurrency="N">
-  - <if test="..."><then>...</then><else>...</else></if>
-- Step: <step id name><action>name</action><params>...</params><assign var="x" from="result.field"/></step>
-- Variables: <var name value/>, interpolate with ${var}
-- Assign from result fields to variables you will reference later.
-- Keep it compact and deterministic.
+DoerFlow v1 XML Schema:
 
-Return ONLY the XML.
+Root structure:
+<flow version="1.0" name="descriptive_name">  <!-- both required -->
+  <variables>...</variables>  <!-- optional -->
+  <steps>...</steps>  <!-- required -->
+</flow>
+
+Variables:
+<var name="varname" value="initial_value"/>
+Use ${varname} to interpolate in any text/attribute
+
+Step element:
+<step id="unique_id" name="descriptive_name"  <!-- both required -->
+      retry="2" timeout_ms="30000"  <!-- optional -->
+      on_error="fail|continue|skip"  <!-- optional, default "fail" -->
+      capture_error_to="error_var">  <!-- optional, stores error if on_error != fail -->
+  <action>action.name</action>
+  <params>
+    <param_name>value</param_name>
+  </params>
+  <assign var="result_var" from="result.field"/>  <!-- optional, multiple allowed -->
+</step>
+
+Control flow:
+- <sequence>: Sequential execution
+- <parallel max_concurrency="N">: Concurrent execution
+- <foreach items="${list}" as="item" mode="serial|parallel" max_concurrency="N">
+- <if test="${condition}"><then>...</then><else>...</else></if>
+- <switch expr="${var}"><case value="x">...</case><default>...</default></switch>
+
+Common pattern - Read, process, write:
+<step id="read1" name="read_file">
+  <action>files.read</action>
+  <params><path>input.txt</path></params>
+  <assign var="content" from="result.text"/>
+</step>
+<step id="proc1" name="process">
+  <action>llm.generate</action>
+  <params>
+    <model>openai/gpt-5-mini</model>
+    <prompt>${content}</prompt>
+  </params>
+  <assign var="output" from="result.text"/>
+</step>
+
+Important:
+- Every step needs unique id and descriptive name
+- Assign results to variables for later use
+- File paths are sandboxed to allowed directories
+- Use error handling (on_error, capture_error_to) for steps that might fail
+
+Return ONLY valid DoerFlow XML.
