@@ -172,6 +172,61 @@ python -m doer.cli plan "Summarize all .md files under ./docs into .summary.md" 
 python -m doer.cli events --artifacts-dir .doer/runs
 ```
 
+## HTTP API
+
+Start the API server (FastAPI):
+
+```bash
+uvicorn doer.server.main:app --reload
+```
+
+Environment (commonly used):
+
+- `DOER_ARTIFACTS_DIR` (default `.doer/runs`)
+- `DOER_ALLOWED_DIRS` (comma-separated absolute paths; defaults to current working directory)
+- `DOER_MAX_CONCURRENCY`, `DOER_DEFAULT_RETRY`, `DOER_DEFAULT_TIMEOUT_MS`
+- `DOER_API_AUTH_TOKEN` (optional bearer token; if set, clients must send `Authorization: Bearer <token>`)
+
+Quick endpoints:
+
+```bash
+# Plan (requires OPENROUTER_API_KEY)
+curl -s localhost:8000/api/plan -H 'Content-Type: application/json' \
+  -d '{"task":"copy a file","model":"openai/gpt-5-mini"}'
+
+# Validate XML
+curl -s localhost:8000/api/validate -H 'Content-Type: application/json' \
+  -d '{"xml":"<flow version=\"1.0\" name=\"x\"><steps/></flow>"}'
+
+# Run (dry-run)
+curl -s localhost:8000/api/run -H 'Content-Type: application/json' \
+  -d '{"xml":"<flow version=\"1.0\" name=\"x\"><steps/></flow>","dry_run":true}'
+
+# List runs
+curl -s localhost:8000/api/runs | jq .
+
+# Stream events (SSE)
+curl -N localhost:8000/api/runs/<run_id>/events
+```
+
+## Web UI (experimental)
+
+A minimal React + Vite UI is scaffolded under `ui/`.
+
+Dev server:
+
+```bash
+cd ui
+npm install
+npm run dev
+```
+
+By default the UI expects the API at `http://localhost:8000`. To change, set `VITE_API_BASE` before `npm run dev`, e.g.:
+
+```bash
+VITE_API_BASE=http://localhost:9000 npm run dev
+```
+
 ## Safety & sandboxing
 
 - Paths must resolve under `DOER_ALLOWED_DIRS` (defaults to current working directory if unset)
