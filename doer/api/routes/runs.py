@@ -33,7 +33,7 @@ def run(req: RunRequest) -> RunResponse:
             run_id=req.run_id,
             dry_run=bool(req.dry_run),
         )
-        return RunResponse(run_id=run_id)
+        return RunResponse(run_id=run_id, status="accepted")
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as exc:
@@ -93,7 +93,7 @@ def resume(run_id: str, body: ResumeRequest | None = None) -> RunResponse:
         run_id=run_id,
         dry_run=False,
     )
-    return RunResponse(run_id=run_id)
+    return RunResponse(run_id=run_id, status="accepted")
 
 
 @router.get("/runs/{run_id}/artifacts", response_model=ArtifactsListResponse)
@@ -121,4 +121,3 @@ def get_artifact(run_id: str, path: str) -> FileResponse:
     if not safe.exists() or not safe.is_file():
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(str(safe))
-

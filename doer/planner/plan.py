@@ -43,7 +43,7 @@ def plan_flow(
     complete = completion_fn or create_completion
 
     for i in range(attempts):
-        xml = complete(messages, model=model, temperature=temperature, max_tokens=max_tokens)
+        xml = complete(messages, model, temperature, max_tokens)
         xml = _extract_xml(xml)
         try:
             tmp = Path(".doer/planner_out.xml")

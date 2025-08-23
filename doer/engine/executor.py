@@ -104,12 +104,13 @@ def _summarize_dry_run(events: list[dict[str, Any]]) -> str:
     # Rates can vary per model/version; this is best-effort for planning only.
     model_rates: dict[str, float] = {
         # common placeholders; users should adjust or extend as needed
-        "openai/gpt-4o-mini": 0.15,  # $/1k tokens (approx total)
+        "openai/gpt-5-mini": 0.15,  # $/1k tokens (approx total)
         "anthropic/claude-3.5-sonnet:beta": 0.60,
     }
-    
+
     def rate_for(model: str) -> float:
         return model_rates.get(model, 0.20)
+
     est_cost = 0.0
     for e in llm_calls:
         model = str(e.get("model", ""))
@@ -302,7 +303,7 @@ def _resolve_items(items_val: Any, context: RunContext) -> list[Any]:
             inner = s[1:-1].strip()
             if not inner:
                 return []
-            parts = [p.strip().strip('"\'') for p in inner.split(",")]
+            parts = [p.strip().strip("\"'") for p in inner.split(",")]
             return parts
         if s:
             return [s]

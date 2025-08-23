@@ -1,8 +1,8 @@
 # TODO NEXT WHEN RETURNING
 
+- UI is built, planner not working
 - Additional debug output
 - need to start really testing the planner
-- build an api/ui for the planner/runner
 - add real cost tracking
 
 # OTHER FROM OLD PROGRESS TRACKER

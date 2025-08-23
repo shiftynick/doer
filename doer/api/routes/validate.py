@@ -25,4 +25,3 @@ def validate(req: ValidateRequest) -> ValidateResponse:
         return ValidateResponse(issues=[f"Parse error: {exc}"])
     issues = validate_flow(flow, tmp_path, strict_xsd=bool(req.strict_xsd))
     return ValidateResponse(issues=issues)
-

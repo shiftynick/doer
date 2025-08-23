@@ -26,7 +26,6 @@ coverage.xml
 
 # Editor/IDE
 .idea/
-.vscode/
 
 # Env files (keep examples if added)
 .env

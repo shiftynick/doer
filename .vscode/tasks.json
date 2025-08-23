@@ -1,0 +1,137 @@
+{
+	"version": "2.0.0",
+	"inputs": [
+		{
+			"id": "flow",
+			"type": "pickString",
+			"description": "Select a DoerFlow XML to use",
+			"options": [
+				"${workspaceFolder}/examples/flows/sample_copy.xml",
+				"${workspaceFolder}/examples/flows/sample_foreach_todo.xml",
+				"${workspaceFolder}/examples/flows/sample_parallel.xml",
+				"${workspaceFolder}/examples/flows/sample_llm_summarize.xml",
+				"${workspaceFolder}/planned.xml",
+				"${workspaceFolder}/.doer/plan.xml"
+			],
+			"default": "${workspaceFolder}/examples/flows/sample_copy.xml"
+		},
+		{
+			"id": "taskText",
+			"type": "promptString",
+			"description": "Enter a task for the planner"
+		}
+	],
+	"tasks": [
+    {
+      "label": "UI: npm install",
+      "type": "shell",
+      "command": "npm install",
+      "options": {
+        "cwd": "${workspaceFolder}/ui"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "API: Uvicorn (FastAPI)",
+      "type": "shell",
+      "command": "python -m uvicorn doer.server.main:app --reload",
+      "options": {
+        "env": {
+          "DOER_ALLOWED_DIRS": "${workspaceFolder}",
+          "DOER_ARTIFACTS_DIR": "${workspaceFolder}/.doer/runs",
+          "OPENROUTER_REFERER": "http://localhost:8000",
+          "OPENROUTER_TITLE": "Doer"
+        }
+      },
+      "problemMatcher": [],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "UI: Vite Dev Server",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/ui"
+      },
+      "dependsOn": ["UI: npm install"],
+      "problemMatcher": [],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Dev: API + UI",
+      "dependsOn": [
+        "API: Uvicorn (FastAPI)",
+        "UI: Vite Dev Server"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+		{
+			"label": "Test: unit",
+			"type": "shell",
+			"command": "python -m unittest discover -s tests -p 'test_*.py' -t .",
+			"group": "test",
+			"problemMatcher": []
+		},
+		{
+			"label": "Lint: Ruff fix",
+			"type": "shell",
+			"command": "ruff check . --fix",
+			"problemMatcher": []
+		},
+		{
+			"label": "Format: Black",
+			"type": "shell",
+			"command": "black --line-length 125 .",
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate flow",
+			"type": "shell",
+			"command": "python -m doer.cli validate ${input:flow}",
+			"problemMatcher": []
+		},
+		{
+			"label": "Run flow",
+			"type": "shell",
+			"command": "python -m doer.cli run ${input:flow} --artifacts-dir .doer/runs",
+			"problemMatcher": []
+		},
+		{
+			"label": "Plan flow",
+			"type": "shell",
+			"command": "python -m doer.cli plan \"${input:taskText}\" --out .doer/plan.xml",
+			"problemMatcher": []
+		},
+		{
+			"label": "Plan + Run",
+			"dependsOrder": "sequence",
+			"dependsOn": ["Plan flow", "Run planned flow"],
+			"problemMatcher": []
+		},
+		{
+			"label": "Run planned flow",
+			"type": "shell",
+			"command": "python -m doer.cli run .doer/plan.xml --artifacts-dir .doer/runs",
+			"problemMatcher": []
+		},
+		{
+			"label": "Events: tail",
+			"type": "shell",
+			"command": "python -m doer.cli events --artifacts-dir .doer/runs --tail 200",
+			"problemMatcher": []
+		}
+	]
+}

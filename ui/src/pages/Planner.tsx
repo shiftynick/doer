@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 
 export const Planner: React.FC<{ apiBase: string; onPlannedXml: (xml: string) => void }> = ({ apiBase, onPlannedXml }) => {
   const [task, setTask] = useState('Copy a file from examples/data/input.txt to examples/data/output.txt')
@@ -13,9 +13,21 @@ export const Planner: React.FC<{ apiBase: string; onPlannedXml: (xml: string) =>
     setValidation(null)
     try {
       const res = await fetch(`${apiBase}/api/plan`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task }) })
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+      if (!res.ok) {
+        // Try to surface error details from API (FastAPI returns {detail})
+        let detail: string | undefined
+        try {
+          const err = await res.json()
+          detail = (err && err.detail) ? String(err.detail) : undefined
+        } catch {}
+        throw new Error(`${res.status} ${res.statusText}${detail ? ` - ${detail}` : ''}`)
+      }
       const j = await res.json()
-      setXml(j.xml || '')
+      const planned = j.xml || ''
+      setXml(planned)
+      if (!planned.trim()) {
+        setError('Planner returned empty XML')
+      }
     } catch (e:any) {
       setError(e.message)
     } finally {

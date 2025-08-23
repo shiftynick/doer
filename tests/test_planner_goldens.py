@@ -21,7 +21,11 @@ class TestPlannerGoldens(unittest.TestCase):
 
         # Plan flow using a fixed completion to simulate stable planner output
         fake = FixedCompletion(xml_golden)
-        xml = plan_flow("copy a file", completion_fn=fake, attempts=1)
+        xml = plan_flow(
+            "copy a file an input file to an output file with input and output variables for the files",
+            completion_fn=fake,
+            attempts=1,
+        )
         self.assertEqual(xml.strip(), xml_golden)
 
         # Validate the XML parses and has no issues
@@ -38,5 +42,3 @@ class TestPlannerGoldens(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-

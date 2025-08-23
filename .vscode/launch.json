@@ -1,0 +1,84 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: Debug API (Uvicorn)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "doer.server.main:app",
+        "--reload"
+      ],
+      "envFile": "${workspaceFolder}/.env",
+      "jinja": true,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Node: Debug UI (Vite)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/ui",
+      "preLaunchTask": "UI: npm install",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "env": {
+        "VITE_API_BASE": "http://localhost:8000"
+      },
+      "console": "integratedTerminal"
+    },
+		{
+			"name": "Doer: Run flow",
+			"type": "debugpy",
+			"request": "launch",
+			"module": "doer.cli",
+			"args": [
+				"run",
+				"${workspaceFolder}/examples/flows/sample_copy.xml",
+				"--artifacts-dir",
+				"${workspaceFolder}/.doer/runs"
+			],
+			"console": "integratedTerminal",
+			"justMyCode": true
+		},
+		{
+			"name": "Doer: Validate flow",
+			"type": "debugpy",
+			"request": "launch",
+			"module": "doer.cli",
+			"args": [
+				"validate",
+				"${workspaceFolder}/examples/flows/sample_copy.xml"
+			],
+			"console": "integratedTerminal",
+			"justMyCode": true
+		},
+		{
+			"name": "Doer: Plan task",
+			"type": "debugpy",
+			"request": "launch",
+			"module": "doer.cli",
+			"args": [
+				"plan",
+				"Summarize all .md files under ./docs into .summary.md",
+				"--out",
+				"${workspaceFolder}/.doer/plan.xml"
+			],
+			"envFile": "${workspaceFolder}/.env",
+			"console": "integratedTerminal",
+			"justMyCode": true
+		}
+	],
+  "compounds": [
+    {
+      "name": "Dev: API + UI",
+      "configurations": [
+        "Python: Debug API (Uvicorn)",
+        "Node: Debug UI (Vite)"
+      ]
+    }
+  ]
+}

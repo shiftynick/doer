@@ -15,7 +15,7 @@ class TestLLMDryRun(unittest.TestCase):
                 {
                     "type": "step",
                     "action": "llm.generate",
-                    "params": {"model": "openai/gpt-4o-mini", "prompt": "Hello"},
+                    "params": {"model": "openai/gpt-5-mini", "prompt": "Hello"},
                     "assign": [{"var": "t", "from": "result.text"}],
                 }
             ],
